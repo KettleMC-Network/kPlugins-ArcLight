@@ -1,0 +1,9 @@
+// --- ensure kCommon stubs are INCLUDED ---
+sourceSets {
+    main {
+        java {
+            // If previous snippet excluded kcommon stubs, neutralize it:
+            // (Gradle processes excludes in order; removing is safer, but as a quick fix don't add new excludes)
+        }
+    }
+}

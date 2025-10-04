@@ -1,0 +1,13 @@
+
+/** Ensure plugin.yml placeholders are expanded to literal values */
+tasks.named("processResources") {
+    filesMatching("plugin.yml") {
+        expand([
+            name: "kLoader",
+            main: "net.kettlemc.kloader.PluginLoader",
+            version: project.version,
+            apiVersion: "1.18"
+        ])
+        filteringCharset = "UTF-8"
+    }
+}

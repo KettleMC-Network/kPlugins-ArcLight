@@ -1,0 +1,29 @@
+{
+  "repositories": [
+    "https://repo1.maven.org/maven2/",
+    "https://oss.sonatype.org/content/repositories/snapshots",
+    "https://hub.spigotmc.org/nexus/content/repositories/snapshots/"
+  ],
+  "dependencies": [
+    {
+      "group": "org.hibernate",
+      "name": "hibernate-core",
+      "version": "5.6.15.Final"
+    },
+    {
+      "group": "io.github.almighty-satan.slams",
+      "name": "slams-core",
+      "version": "1.2.2"
+    },
+    {
+      "group": "io.github.almighty-satan.slams",
+      "name": "slams-minimessage",
+      "version": "1.2.2"
+    },
+    {
+      "group": "net.kettlemc",
+      "name": "kcommon-bukkit",
+      "version": "1.5.0"
+    }
+  ]
+}

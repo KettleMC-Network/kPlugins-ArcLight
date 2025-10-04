@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+    id 'com.github.johnrengelman.shadow' version '7.1.2'
+}
+
+group = 'net.kettlemc'
+version = '1.0.0'
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+base { archivesName = "kLanguage" }
+
+repositories {
+    mavenCentral()
+    maven { url = uri("https://repo.papermc.io/repository/maven-public/") }
+    maven { url = uri("https://hub.spigotmc.org/nexus/content/repositories/snapshots/") }
+    maven { url = uri("https://jitpack.io") }
+}
+
+dependencies {
+    // Paper API for compileOnly (Bukkit/Paper classes)
+    compileOnly 'io.papermc.paper:paper-api:1.18.2-R0.1-SNAPSHOT'
+}
+
+// Disable plain jar; build only shaded jar as the main artifact
+tasks.named("jar") { enabled = false }
+tasks.named("shadowJar") {
+    archiveClassifier.set("")
+}
+tasks.named("build") { dependsOn(tasks.named("shadowJar")) }
+
+// Keep javadoc from failing builds
+tasks.withType(Javadoc).configureEach {
+    options.addStringOption('Xdoclint:none', '-quiet')
+    failOnError = false
+}
+tasks.named("javadoc") { enabled = false }

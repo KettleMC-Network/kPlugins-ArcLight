@@ -1,0 +1,12 @@
+tasks.register("printCompileClasspath") {
+    group = "help"
+    doLast {
+        try {
+            def cp = configurations.compileClasspath.resolve()
+            println "=== compileClasspath (" + cp.size() + " files) ==="
+            cp.each { println " - " + it.name + "  [" + it.absolutePath + "]" }
+        } catch (Throwable t) {
+            println "Cannot resolve compileClasspath: " + t
+        }
+    }
+}

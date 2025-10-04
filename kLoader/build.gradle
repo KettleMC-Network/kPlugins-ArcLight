@@ -1,0 +1,71 @@
+import org.gradle.api.tasks.compile.JavaCompile
+
+plugins {
+    id 'java'
+    id 'com.github.johnrengelman.shadow' version '7.1.2'
+}
+
+apply from: "dependencies.gradle"
+apply from: "kill-remote-libby.gradle"
+apply from: "libby-local.gradle"
+
+group = 'net.kettlemc'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+sourceSets {
+    main {
+        java {
+            // Use the local Bukkit API stubs so we can compile without reaching
+            // the public Paper/Spigot repositories (blocked in CI).
+            srcDir file("../bukkit-stubs/src/main/java")
+        }
+    }
+}
+
+base {
+    archivesName = "kLoader"
+}
+
+repositories {
+    mavenCentral()
+    maven { url = uri("https://repo.papermc.io/repository/maven-public/") }
+    maven { url = uri("https://hub.spigotmc.org/nexus/content/repositories/snapshots/") }
+    maven { url = uri("https://jitpack.io") }
+}
+
+configurations { internal }
+
+// Disable plain jar to avoid filename conflicts with shadowJar (classifier "")
+tasks.named("jar") { enabled = false }
+
+// Build a single shaded jar as main artifact
+tasks.named("shadowJar") {
+    archiveClassifier.set("")
+    configurations = [project.configurations.internal]
+    exclude 'org/bukkit/**'
+}
+
+tasks.named("build") { dependsOn(tasks.named("shadowJar")) }
+
+// Convenience task (for IDE run configs): always builds the shaded jar
+tasks.register("build_kLoader") {
+    group = "build"
+    description = "Builds shaded kLoader jar"
+    dependsOn(tasks.named("shadowJar"))
+}
+
+// Keep javadoc from failing builds
+tasks.withType(Javadoc).configureEach {
+    options.addStringOption('Xdoclint:none', '-quiet')
+    failOnError = false
+}
+tasks.named("javadoc") { enabled = false }

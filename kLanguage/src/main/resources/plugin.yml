@@ -1,0 +1,9 @@
+name: kLanguage
+main: net.kettlemc.klanguage.bukkit.PluginLoader
+version: 1.0.0
+api-version: 1.18
+load: STARTUP
+authors: [kettlemc]
+description: Minimal kLanguage stub for runtime linking.
+depend:
+  - kLoader

@@ -1,0 +1,14 @@
+// --- append to kEssentials/build.gradle ---
+sourceSets {
+    main {
+        java {
+            // Exclude any old local stubs to avoid duplicate classes
+            exclude 'net/kettlemc/kcommon/**'
+        }
+    }
+}
+configurations { maybeCreate('internal') }
+dependencies {
+    compileOnly project(':kCommon')  // for compiling
+    internal   project(':kCommon')  // shaded into kEssentials via shadow
+}

@@ -1,0 +1,32 @@
+// Local Libby jars only (don't touch shadowJar here; build.gradle handles it)
+def libbyLocal = fileTree(dir: 'libs', include: ['libby-bukkit-*.jar','libby-core-*.jar'])
+if (libbyLocal.isEmpty()) {
+    logger.warn("⚠ No Libby jars in kLoader/libs (expected libby-bukkit-*.jar & libby-core-*.jar)")
+}
+
+configurations { maybeCreate('internal') }
+
+dependencies {
+    compileOnly libbyLocal
+    internal   libbyLocal
+}
+
+// Ensure presence on the compile classpath
+tasks.withType(JavaCompile).configureEach {
+    classpath += files(libbyLocal)
+}
+
+// Register diagnoseLibby once
+if (tasks.findByName("diagnoseLibby") == null) {
+    tasks.register("diagnoseLibby") {
+        group = "help"
+        doLast {
+            println "Local Libby jars: " + libbyLocal.files
+            try {
+                def cp = configurations.compileClasspath.resolve()
+                def libs = cp.findAll { it.name.toLowerCase().contains("libby") }
+                println "compileClasspath contains: " + libs
+            } catch (Throwable t) { println "compileClasspath not resolvable: " + t }
+        }
+    }
+}

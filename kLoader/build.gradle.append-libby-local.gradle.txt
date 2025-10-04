@@ -1,0 +1,28 @@
+
+/** === Libby local jars (force on compile classpath) === */
+def libbyLocal = fileTree(dir: 'libs', include: ['libby-bukkit-*.jar','libby-core-*.jar'])
+
+configurations { internal }
+
+dependencies {
+    // make sure IDE/gradle compiler sees Libby
+    compileOnly libbyLocal
+    implementation libbyLocal   // ensures compileClasspath includes it no matter what
+    // shade into final jar
+    internal libbyLocal
+}
+
+// in case some plugin alters classpaths, hard-attach for safety
+tasks.withType(JavaCompile).configureEach {
+    classpath += files(libbyLocal)
+}
+
+// shaded jar replaces normal jar, shades only 'internal'
+tasks.named("shadowJar") {
+    archiveClassifier.set("")
+    configurations = [project.configurations.internal]
+    try {
+        relocate 'com.alessiodp.libby', "net.kettlemc.${pluginName}.libs.com.alessiodp.libby"
+    } catch (Throwable ignore) {}
+}
+tasks.named("build") { dependsOn(tasks.named("shadowJar")) }

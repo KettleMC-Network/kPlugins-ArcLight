@@ -1,0 +1,11 @@
+import org.gradle.api.artifacts.ModuleDependency
+def isLibbyModule = { dep ->
+    (dep instanceof ModuleDependency) &&
+    ((dep.group ?: '').toLowerCase().contains('alessiodp') || (dep.group ?: '').toLowerCase().contains('byteflux')) &&
+    (dep.name ?: '').toLowerCase().contains('libby')
+}
+configurations.configureEach {
+    withDependencies { deps ->
+        deps.removeIf { d -> isLibbyModule(d) }
+    }
+}

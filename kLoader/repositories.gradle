@@ -1,0 +1,13 @@
+repositories {
+    // Resolve net.byteflux (Libby) strictly from Maven Central
+    exclusiveContent {
+        forRepository { mavenCentral() }
+        filter { includeGroup("net.byteflux") }
+    }
+
+    // Other repos for everything else
+    mavenCentral()
+    maven { name = "papermc"; url = uri("https://repo.papermc.io/repository/maven-public/") }
+    maven { name = "spigotmc-repo"; url = uri("https://hub.spigotmc.org/nexus/content/repositories/snapshots/") }
+    maven { name = "jitpack"; url = uri("https://jitpack.io") }
+}

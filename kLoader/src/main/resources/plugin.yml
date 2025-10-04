@@ -1,0 +1,9 @@
+name: kLoader
+main: net.kettlemc.kloader.PluginLoader
+version: 1.0.0
+api-version: 1.18
+load: STARTUP
+authors: [kettlemc]
+description: Lightweight bootstrap/loader for Kettle plugins.
+provides:
+  - kLoader-_kLanguage

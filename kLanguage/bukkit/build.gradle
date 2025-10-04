@@ -1,0 +1,49 @@
+plugins {
+    id "com.github.johnrengelman.shadow" version "7.1.2"
+}
+
+apply plugin: "klang"
+
+repositories {
+    maven {
+        name = "spigotmc"
+        url = "https://hub.spigotmc.org/nexus/content/repositories/snapshots/"
+    }
+    maven {
+        name = "sonatype-bungeecord"
+        url = "https://oss.sonatype.org/content/repositories/snapshots"
+    }
+}
+
+dependencies {
+    implementation project(path: ':core')
+    implementation "org.spigotmc:spigot-api:1.18.2-R0.1-SNAPSHOT"
+}
+
+processResources {
+    outputs.upToDateWhen { false }
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    from sourceSets.main.resources.srcDirs
+    include "**/plugin.yml"
+    expand(
+            "name": pluginName,
+            "version": pluginVersion,
+            "author": pluginAuthor,
+            "description": pluginDescription,
+            "website": pluginWebsite,
+            "apiversion": pluginApiVersion,
+            "main": pluginMain
+    )
+}
+
+
+shadowJar {
+    archiveClassifier.set("")
+    configurations = [project.configurations.runtimeClasspath]
+    mergeServiceFiles()
+    exclude 'org/bukkit/**'
+}
+
+tasks.named("jar") { enabled = false }
+tasks.named("build") { dependsOn(tasks.named("shadowJar")) }
+tasks.named("assemble") { dependsOn(tasks.named("shadowJar")) }

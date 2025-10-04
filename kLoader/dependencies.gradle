@@ -1,0 +1,9 @@
+// Local-only: pick Libby jars from kLoader/libs (no remote coords)
+configurations { internal }
+dependencies {
+    compileOnly fileTree(dir: 'libs', include: ['libby-bukkit-*.jar','libby-core-*.jar'])
+    internal   fileTree(dir: 'libs', include: ['libby-bukkit-*.jar','libby-core-*.jar'])
+}
+// Bukkit API types are provided by the local stub sources that we wire into
+// the main source set from the root build.gradle. No remote Paper/Spigot
+// artifacts are required anymore.

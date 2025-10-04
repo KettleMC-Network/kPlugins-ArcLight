@@ -1,0 +1,3 @@
+// Robust single-module settings for kLoader
+// Don't rely on external properties; set a fixed project name.
+rootProject.name = 'kLoader'

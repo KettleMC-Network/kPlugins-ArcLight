@@ -1,0 +1,131 @@
+// build.gradle (auto-detect, fixed 'dir' property usage)
+// Builds all modules, even if their Gradle build sits in a subfolder (e.g. kChat-master/bukkit).
+// Copies all resulting plugin JARs into one shared output directory.
+//
+// Usage examples:
+//   ./gradlew                  # builds and gathers jars into dist/plugins
+//   ./gradlew diagnose         # print detected mapping
+//   ./gradlew -PoutDir=../server/plugins
+//   ./gradlew -Pmodules="kLanguage-master(1),kLoader-bukkit-master(1),kChat-master,kEssentials-master(7)"
+//
+// Note: You can also pass subpaths, e.g. kChat-master/bukkit
+
+ext {
+  // Default module folders (override with -Pmodules="A,B,C,D")
+  //
+  // We point kLanguage to its Bukkit subproject so Gradle only builds the
+  // Minecraft plugin variant that depends on the Bukkit API. Building the
+  // root project would also try to assemble the Velocity module, which pulls
+  // dependencies from repositories that are not accessible in our build
+  // environment.
+  def defaultModules = ['kLanguage/bukkit','kLoader','kChat','kEssentials']
+  modules = project.hasProperty('modules') ? project.property('modules').split(',').toList() : defaultModules
+
+  // Output directory for all built JARs (override with -PoutDir=...)
+  outDir = project.hasProperty('outDir') ? project.property('outDir') : 'dist/plugins'
+}
+
+// ---------------- helpers ----------------
+def hasGradleBuild(File dir) {
+  return new File(dir, 'build.gradle').exists() ||
+         new File(dir, 'build.gradle.kts').exists() ||
+         new File(dir, 'settings.gradle').exists() ||
+         new File(dir, 'settings.gradle.kts').exists()
+}
+
+def resolveProjectDir(String moduleName) {
+  File base = file(moduleName)
+  if (!base.exists()) {
+    logger.warn("⚠ Module folder not found: ${base}")
+    return null
+  }
+  if (hasGradleBuild(base)) return base
+
+  // common subfolders
+  def common = ['bukkit','plugin','paper','spigot','app','server','module']
+      .collect { new File(base, it) }
+  for (File f : common) {
+    if (hasGradleBuild(f)) return f
+  }
+
+  // fallback recursive search
+  def found = fileTree(base) {
+    include '**/build.gradle', '**/build.gradle.kts', '**/settings.gradle', '**/settings.gradle.kts'
+    exclude '**/.gradle/**', '**/build/**', '**/.idea/**', '**/.git/**'
+  }.files
+  if (!found.isEmpty()) {
+    // choose the shallowest match
+    return found.sort { it.parentFile.absolutePath.length() }.first().parentFile
+  }
+
+  logger.warn("⚠ No Gradle build found inside ${base}")
+  return null
+}
+
+ext.projectMap = [:]
+modules.each { name ->
+  def projDir = resolveProjectDir(name)
+  if (projDir != null) {
+    ext.projectMap[name] = projDir
+  }
+}
+
+tasks.register('diagnose') {
+  group = 'build'
+  description = 'Prints detected module->project directory mapping'
+  doLast {
+    println "Detected modules (" + projectMap.size() + "):"
+    projectMap.each { k, v ->
+      println "  - ${k} → ${v}"
+    }
+    if (projectMap.isEmpty()) {
+      println "No modules detected. Check your folder names or pass -Pmodules=..."
+    }
+  }
+}
+
+tasks.register('cleanAll') {
+  group = 'build'
+  description = 'Deletes the shared output directory'
+  doLast { delete file(outDir) }
+}
+
+// Register one GradleBuild task per detected module.
+// IMPORTANT: set properties on the TASK INSTANCE (t.*), not on the project.
+def buildTasks = projectMap.collect { entry ->
+  def name = entry.key
+  def projDir = entry.value
+  def safeName = name.replaceAll(/[^A-Za-z0-9_]/, '_')
+  tasks.register("build_${safeName}", org.gradle.api.tasks.GradleBuild) { t ->
+    t.group = 'build'
+    t.description = "Builds ${name} at ${projDir}"
+    t.dir = projDir
+    t.tasks = ['clean', 'build']
+  }
+}.toList()
+
+tasks.register('gatherJars', Copy) {
+  group = 'build'
+  description = 'Collects all plugin JARs into a shared output folder'
+  dependsOn buildTasks
+  into outDir
+
+  projectMap.each { name, projDir ->
+    from(fileTree(new File(projDir, 'build/libs'))) {
+      include '*.jar'
+      exclude '*-sources.jar', '*-javadoc.jar', '*-plain.jar'
+    }
+  }
+
+  doLast {
+    println "➡  JARs collected in: ${file(outDir).absolutePath}"
+  }
+}
+
+tasks.register('assembleAll') {
+  group = 'build'
+  description = 'Builds all detected modules and gathers the JARs'
+  dependsOn 'gatherJars'
+}
+
+defaultTasks 'assembleAll'

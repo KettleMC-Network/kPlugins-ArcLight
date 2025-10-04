@@ -1,0 +1,59 @@
+// build-all.gradle  (Groovy-DSL, single-file helper to build all modules into one folder)
+/*
+Usage:
+  ./gradlew -b build-all.gradle
+  ./gradlew -b build-all.gradle -PoutDir=../server/plugins   // custom target folder
+  gradlew.bat -b build-all.gradle                             // on Windows
+
+Place this file in the repo root next to the module folders:
+  kLanguage/, kLoader/, kChat/, kEssentials/
+*/
+
+ext {
+  // Adjust module folder names if yours differ
+  modules = ['kLanguage', 'kLoader', 'kChat', 'kEssentials']
+
+  // Output directory for all built JARs (override with -PoutDir=...)
+  outDir = project.hasProperty('outDir') ? project.property('outDir') : 'dist/plugins'
+}
+
+tasks.register('cleanAll') {
+  group = 'build'
+  description = 'Deletes the shared output directory'
+  doLast { delete file(outDir) }
+}
+
+def buildTasks = modules.collect { name ->
+  tasks.register("build_${name}", GradleBuild) {
+    group = 'build'
+    description = "Builds ${name}"
+    dir = file(name)               // subproject folder
+    tasks = ['clean', 'build']     // run gradle clean build in that folder
+  }
+}
+
+tasks.register('gatherJars', Copy) {
+  group = 'build'
+  description = 'Collects all plugin JARs into a shared output folder'
+  dependsOn buildTasks
+  into outDir
+
+  modules.each { name ->
+    from(fileTree("${name}/build/libs")) {
+      include '*.jar'
+      exclude '*-sources.jar', '*-javadoc.jar', '*-plain.jar' // only the real plugin JARs
+    }
+  }
+
+  doLast {
+    println "➡  JARs collected in: ${file(outDir).absolutePath}"
+  }
+}
+
+tasks.register('assembleAll') {
+  group = 'build'
+  description = 'Builds all modules and gathers the JARs'
+  dependsOn 'gatherJars'
+}
+
+defaultTasks 'assembleAll'

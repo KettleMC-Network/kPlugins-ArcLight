@@ -1,0 +1,12 @@
+{
+  "prefix": "&9kChat &8» ",
+  "command": {
+    "no-permission": "&7Du darfst diesen Befehl nicht nutzen.",
+    "reload": {
+      "reloading": "&7Das Plugin wird neugeladen...",
+      "successful": "&7Das Plugin wurde neugeladen.",
+      "failed": "&7Das Plugin konnte nicht neugeladen werden."
+    },
+    "usage": "&7/kchat reload"
+  }
+}

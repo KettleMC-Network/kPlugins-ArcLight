@@ -1,0 +1,6 @@
+// Project name
+rootProject.name = "kLanguage"
+
+include "core"
+include "bukkit"
+include "velocity"

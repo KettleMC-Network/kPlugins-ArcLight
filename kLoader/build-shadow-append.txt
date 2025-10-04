@@ -1,0 +1,7 @@
+// Local Libby shading (only 'internal' gets shaded)
+tasks.named("shadowJar") {
+    archiveClassifier.set("")
+    configurations = [project.configurations.internal]
+    relocate 'com.alessiodp.libby', "net.kettlemc.${pluginName}.libs.com.alessiodp.libby"
+}
+tasks.named("build") { dependsOn(tasks.named("shadowJar")) }
